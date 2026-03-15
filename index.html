@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Альтстрой - Табель 2026</title>
+
+<!-- VK Bridge -->
+<script src="https://unpkg.com/@vkontakte/vk-bridge@2.1.3/dist/browser.min.js"></script>
+
+<!-- Tailwind & Fonts -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+--bg: #0a0a0a;
+--card: #141414;
+--text: #f5f5f5;
+--muted: #737373;
+--accent: #f97316;
+--border: #262626;
+--success: #22c55e;
+--danger: #ef4444;
+--warning: #eab308;
+--info: #3b82f6;
+--vk-header-height: 56px;
+--nav-height: 70px;
+}
+body {
+font-family: 'Inter', sans-serif;
+background-color: var(--bg);
+color: var(--text);
+margin: 0;
+padding: 0;
+/* Отступ сверху под хедер VK, снизу под навигацию */
+padding-top: var(--vk-header-height);
+padding-bottom: var(--nav-height);
+-webkit-tap-highlight-color: transparent;
+min-height: 100vh;
+overflow-x: hidden;
+}
+.container {
+max-width: 800px;
+margin: 0 auto;
+padding: 12px;
+}
+.card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 10px;
+margin-bottom: 10px;
+padding: 12px;
+transition: background 0.2s;
+}
+.stat-card-hover:hover {
+background: #1f1f1f;
+cursor: pointer;
+border-color: #444;
+}
+.months-strip {
+display: flex;
+gap: 6px;
+overflow-x: auto;
+padding-bottom: 8px;
+margin-bottom: 12px;
+-webkit-overflow-scrolling: touch;
+}
+.months-strip::-webkit-scrollbar { display: none; }
+.month-btn {
+padding: 6px 12px;
+border-radius: 20px;
+font-size: 12px;
+font-weight: 500;
+background: #1f1f1f;
+color: #888;
+border: 1px solid #333;
+cursor: pointer;
+white-space: nowrap;
+flex-shrink: 0;
+}
+.month-btn.active {
+background: var(--accent);
+color: white;
+border-color: var(--accent);
+}
+.calendar-grid {
+display: grid;
+grid-template-columns: repeat(7, 1fr);
+gap: 3px;
+margin-top: 8px;
+}
+.day-head {
+font-size: 9px;
+color: var(--muted);
+text-align: center;
+}
+.shift-cell {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+aspect-ratio: 1;
+border-radius: 4px;
+font-size: 9px;
+font-weight: 600;
+cursor: pointer;
+position: relative;
+border: 1px solid transparent;
+}
+.val-work { background: var(--accent); color: white; }
+.val-deal { background: var(--info); color: white; }
+.val-vacation { background: var(--success); color: white; }
+.val-sick { background: var(--warning); color: black; }
+.val-absent { background: var(--danger); color: white; }
+.val-off { background: transparent; color: #444; border: 1px solid #333; }
+.val-holiday { background: #7e22ce; color: white; }
+.shift-cell .num { font-size: 8px; opacity: 0.7; }
+.shift-cell .money { font-size: 7px; margin-top: 1px; }
+
+/* Navigation */
+.bottom-nav {
+position: fixed;
+bottom: 0;
+left: 0;
+right: 0;
+height: var(--nav-height);
+background: #050505;
+border-top: 1px solid #222;
+display: flex;
+justify-content: space-around;
+align-items: center;
+z-index: 9999;
+padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-btn {
+background: none;
+border: none;
+color: #666;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+font-size: 10px;
+cursor: pointer;
+width: 25%;
+transition: color 0.2s;
+}
+.nav-btn.act { color: var(--accent); }
+.nav-btn svg { width: 22px; height: 22px; }
+
+/* Pages */
+.page { display: none; animation: fadeIn 0.2s ease; }
+.page.act { display: block; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Modal */
+.modal-bg {
+position: fixed;
+top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(0,0,0,0.9);
+z-index: 10000;
+display: none;
+justify-content: center;
+align-items: flex-end;
+}
+.modal-bg.show { display: flex; }
+.modal-box {
+background: #1a1a1a;
+width: 100%;
+max-width: 500px;
+border-radius: 20px 20px 0 0;
+padding: 20px;
+border-top: 1px solid #333;
+max-height: 80vh;
+overflow-y: auto;
+}
+.btn {
+padding: 12px;
+border-radius: 8px;
+font-weight: 600;
+border: none;
+cursor: pointer;
+width: 100%;
+margin-top: 6px;
+text-align: center;
+}
+.btn-main { background: var(--accent); color: white; }
+.btn-ghost { background: #333; color: #ccc; }
+.btn-danger { background: var(--danger); color: white; }
+
+/* Filters & Charts */
+.filters-scroll {
+display: flex;
+gap: 8px;
+overflow-x: auto;
+padding-bottom: 8px;
+margin-bottom: 12px;
+-webkit-overflow-scrolling: touch;
+}
+.filters-scroll::-webkit-scrollbar { display: none; }
+.filter-btn {
+padding: 6px 12px;
+border-radius: 20px;
+font-size: 11px;
+background: #222;
+color: #888;
+border: 1px solid #333;
+cursor: pointer;
+white-space: nowrap;
+flex-shrink: 0;
+}
+.filter-btn.act { background: var(--accent); color: white; border-color: var(--accent); }
+.chart-container {
+display: flex;
+align-items: flex-end;
+gap: 4px;
+height: 150px;
+overflow-x: auto;
+padding-bottom: 10px;
+margin-top: 10px;
+border-bottom: 1px solid #333;
+}
+.chart-bar {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: flex-end;
+min-width: 20px;
+flex: 1;
+height: 100%;
+position: relative;
+cursor: pointer;
+}
+.bar-fill {
+width: 100%;
+border-radius: 4px 4px 0 0;
+transition: height 0.3s ease;
+}
+.bar-label {
+font-size: 7px;
+color: #888;
+margin-top: 4px;
+text-align: center;
+max-width: 30px;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.setting-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 14px;
+border-bottom: 1px solid #222;
+}
+.setting-item:last-child { border-bottom: none; }
+.setting-icon {
+width: 40px;
+height: 40px;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+margin-right: 12px;
+}
+
+/* VK Header */
+.vk-header {
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+height: var(--vk-header-height);
+background: #191919;
+border-bottom: 1px solid #333;
+display: flex;
+align-items: center;
+padding: 0 16px;
+z-index: 10000;
+}
+.vk-header-title {
+font-size: 16px;
+font-weight: 600;
+color: white;
+flex-grow: 1;
+text-align: center;
+}
+.vk-header-back {
+cursor: pointer;
+padding: 8px;
+margin-left: -8px;
+}
+</style>
+</head>
+<body>
+
+<!-- VK Header -->
+<div class="vk-header" id="vk-header">
+<div class="vk-header-back" id="vk-back-btn" style="display:none;" onclick="goBack()">
+<svg viewBox="0 0 24 24" fill="none" stroke="white" width="24" height="24">
+<path d="M19 12H5M12 19l-7-7 7-7"/>
+</svg>
+</div>
+<div class="vk-header-title" id="header-title">Альтстрой - Табель</div>
+</div>
+
+<!-- Страница: Главная -->
+<div id="p-home" class="page act">
+<div class="container">
+<div class="flex items-center mb-3 mt-2">
+<div class="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center text-white font-bold mr-3" id="user-avatar">👤</div>
+<div>
+<div class="font-bold text-sm" id="user-name">Загрузка...</div>
+<div class="text-xs text-gray-500" id="user-role">Сотрудник</div>
+</div>
+</div>
+
+<h1 class="text-xl font-bold mb-1">ООО "Альтстрой"</h1>
+<div class="months-strip" id="month-strip-home"></div>
+
+<div class="card p-3 mb-2 border-l-4 border-orange-500">
+<div class="text-xs text-gray-400">Заработок за месяц (чистыми)</div>
+<div class="text-xl font-bold text-orange-500" id="stat-total">0 р</div>
+</div>
+
+<div class="grid grid-cols-4 gap-2 mb-2">
+<div class="card text-center stat-card-hover" onclick="showStatDetails('shifts')">
+<div class="text-xs text-gray-500">Смен</div>
+<div class="font-bold text-lg" id="stat-shifts">0</div>
+</div>
+<div class="card text-center stat-card-hover" onclick="showStatDetails('vacation')">
+<div class="text-xs text-gray-500">Отпуск</div>
+<div class="font-bold text-lg text-green-500" id="stat-vac">0</div>
+</div>
+<div class="card text-center stat-card-hover" onclick="showStatDetails('sick')">
+<div class="text-xs text-gray-500">Больничный</div>
+<div class="font-bold text-lg text-yellow-500" id="stat-sick">0</div>
+</div>
+<div class="card text-center stat-card-hover" onclick="showStatDetails('absent')">
+<div class="text-xs text-gray-500">Прогулов</div>
+<div class="font-bold text-lg text-red-500" id="stat-absent">0</div>
+</div>
+</div>
+
+<div class="card p-3 mb-2 bg-red-900/10 border-red-800 stat-card-hover" onclick="showStatDetails('fines')">
+<div class="text-xs text-gray-400">Штрафы за месяц</div>
+<div class="text-lg font-bold text-red-500" id="stat-fines">0 р</div>
+</div>
+
+<div class="flex justify-between items-center mt-4 mb-2">
+<h2 class="font-bold">Сотрудники</h2>
+<button onclick="exportCSV()" class="text-xs bg-zinc-800 px-2 py-1 rounded">Экспорт CSV</button>
+</div>
+<div id="emp-list"></div>
+</div>
+</div>
+
+<!-- Страница: График -->
+<div id="p-schedule" class="page">
+<div class="container">
+<h1 class="text-xl font-bold mb-2 mt-2">График смен</h1>
+<div class="months-strip" id="month-strip-schedule"></div>
+<div class="filters-scroll">
+<button class="filter-btn act" onclick="filterSch('all', this)">Все</button>
+<button class="filter-btn" onclick="filterSch('admin', this)">Рук-во</button>
+<button class="filter-btn" onclick="filterSch('montage1', this)">1 бр</button>
+<button class="filter-btn" onclick="filterSch('montage2', this)">2 бр</button>
+<button class="filter-btn" onclick="filterSch('montage3', this)">3 бр</button>
+<button class="filter-btn" onclick="filterSch('montage4', this)">4 бр</button>
+<button class="filter-btn" onclick="filterSch('montage5', this)">5 бр</button>
+<button class="filter-btn" onclick="filterSch('zis', this)">ЗиС</button>
+<button class="filter-btn" onclick="filterSch('ceh', this)">Цех</button>
+<button class="filter-btn" onclick="filterSch('polyakov', this)">Бр. Полякова</button>
+<button class="filter-btn" onclick="filterSch('radostev', this)">Бр. Радостева</button>
+<button class="filter-btn" onclick="filterSch('izol', this)">Изолир.</button>
+<button class="filter-btn" onclick="filterSch('electro', this)">Электр.</button>
+</div>
+<div id="sch-list"></div>
+</div>
+</div>
+
+<!-- Страница: Зарплата -->
+<div id="p-salary" class="page">
+<div class="container">
+<h1 class="text-xl font-bold mb-3 mt-2">Расчёт зарплаты</h1>
+<div class="months-strip" id="month-strip-salary"></div>
+<div class="card mb-4">
+<h3 class="text-sm font-bold mb-2 text-gray-400">Диаграмма заработка</h3>
+<div id="salary-chart" class="chart-container"></div>
+</div>
+<div id="sal-list"></div>
+</div>
+</div>
+
+<!-- Страница: Настройки -->
+<div id="p-settings" class="page">
+<div class="container">
+<h1 class="text-xl font-bold mb-3 mt-2">Настройки</h1>
+
+<div class="card mb-4">
+<div class="text-sm text-gray-400 mb-2">Профиль VK</div>
+<div class="setting-item">
+<div class="flex items-center">
+<div class="setting-icon bg-blue-900/50 text-blue-400">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
+<circle cx="12" cy="12" r="10"/>
+<path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+<line x1="9" y1="9" x2="9.01" y2="9"/>
+<line x1="15" y1="9" x2="15.01" y2="9"/>
+</svg>
+</div>
+<div>
+<div class="font-bold text-sm" id="settings-name">Не авторизован</div>
+<div class="text-xs text-gray-500" id="settings-id">ID: -</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card mb-4">
+<div class="text-sm text-gray-400 mb-2">Синхронизация и данные</div>
+<div class="setting-item cursor-pointer hover:bg-zinc-900" onclick="downloadApp()">
+<div class="flex items-center">
+<div class="setting-icon bg-blue-900/50 text-blue-400">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+</div>
+<div>
+<div class="font-bold text-sm">Скачать приложение</div>
+<div class="text-xs text-gray-500">Сохранить файл .HTML</div>
+</div>
+</div>
+<svg class="text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20"><path d="M9 18l6-6-6-6"/></svg>
+</div>
+
+<div class="setting-item cursor-pointer hover:bg-zinc-900" onclick="exportAllData()">
+<div class="flex items-center">
+<div class="setting-icon bg-green-900/50 text-green-400">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+</div>
+<div>
+<div class="font-bold text-sm">Экспорт данных (Бэкап)</div>
+<div class="text-xs text-gray-500">Сохранить всё в файл .JSON</div>
+</div>
+</div>
+<svg class="text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20"><path d="M9 18l6-6-6-6"/></svg>
+</div>
+
+<div class="setting-item cursor-pointer hover:bg-zinc-900" onclick="triggerImport()">
+<div class="flex items-center">
+<div class="setting-icon bg-orange-900/50 text-orange-400">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+</div>
+<div>
+<div class="font-bold text-sm">Импорт данных</div>
+<div class="text-xs text-gray-500">Загрузить из файла .JSON</div>
+</div>
+</div>
+<svg class="text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20"><path d="M9 18l6-6-6-6"/></svg>
+</div>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+</div>
+
+<div class="card mb-4">
+<div class="text-sm text-gray-400 mb-2">Опасная зона</div>
+<button class="btn btn-danger w-full" onclick="confirmReset()">
+Сбросить все данные
+</button>
+<div class="text-xs text-gray-600 mt-2 text-center">Удалит все графики и вернет список к стандартному</div>
+</div>
+</div>
+</div>
+
+<!-- Нижнее меню -->
+<nav class="bottom-nav">
+<button class="nav-btn act" onclick="openPage('home')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+<span>Главная</span>
+</button>
+<button class="nav-btn" onclick="openPage('schedule')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+<span>График</span>
+</button>
+<button class="nav-btn" onclick="openPage('salary')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+<span>Зарплата</span>
+</button>
+<button class="nav-btn" onclick="openPage('settings')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+<span>Ещё</span>
+</button>
+</nav>
+
+<!-- Модальное окно -->
+<div id="modal-overlay" class="modal-bg" onclick="closeMod()">
+<div class="modal-box" onclick="event.stopPropagation()">
+<div id="modal-body"></div>
+</div>
+</div>
+
+<script>
+// === VK BRIDGE & CONFIG ===
+let vkUserId = null;
+let vkUserInfo = null;
+let STORAGE_KEY = 'altstroy_full_2026_v2'; // Базовый ключ, будет обновлен
+
+// Инициализация VK Bridge
+vkBridge.send('VKWebAppInit')
+.then(() => {
+console.log('VK Bridge initialized');
+return vkBridge.send('VKWebAppGetUserInfo');
+})
+.then((data) => {
+vkUserInfo = data;
+vkUserId = data.id;
+// Обновляем UI профиля
+document.getElementById('user-name').innerText = `${data.first_name} ${data.last_name}`;
+document.getElementById('settings-name').innerText = `${data.first_name} ${data.last_name}`;
+document.getElementById('settings-id').innerText = `ID: ${data.id}`;
+if(data.photo_100) {
+document.getElementById('user-avatar').style.backgroundImage = `url(${data.photo_100})`;
+document.getElementById('user-avatar').style.backgroundSize = 'cover';
+document.getElementById('user-avatar').innerText = '';
+}
+// Изолируем хранилище под пользователя
+STORAGE_KEY = `altstroy_full_2026_v2_user_${vkUserId}`;
+initApp();
+})
+.catch((err) => {
+console.log('VK Auth error, using guest mode', err);
+document.getElementById('user-name').innerText = 'Гость';
+document.getElementById('settings-name').innerText = 'Не авторизован';
+initApp();
+});
+
+// === КОНСТАНТЫ ===
+const RATE = { WORK: 5000, VAC: 2000, SICK: 1500, FINE: 3000 };
+const YEAR = 2026;
+const MONTHS = [
+"Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+"Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+];
+
+// === ДАННЫЕ СОТРУДНИКОВ (63 чел) ===
+const DEFAULT_EMPLOYEES = [
+{ id: 1, name: "Бауэр А. В.", pos: "Ген. директор", dept: "admin" },
+{ id: 2, name: "Винников М. М.", pos: "Гл. инженер", dept: "admin" },
+{ id: 3, name: "Медведев А. А.", pos: "Рук-ль проекта", dept: "admin" },
+{ id: 4, name: "Комков И. С.", pos: "мастер СМР", dept: "admin" },
+{ id: 5, name: "Пищальников С. С.", pos: "мастер СМР", dept: "admin" },
+{ id: 6, name: "Нефёдов Д. А.", pos: "начальник цеха", dept: "admin" },
+{ id: 7, name: "Ильязмитов Э. Э.", pos: "инженер ПТО", dept: "admin" },
+{ id: 8, name: "Якунина Е. М.", pos: "инженер сметчик", dept: "admin" },
+{ id: 9, name: "Кузьмин Е. В.", pos: "механик", dept: "admin" },
+{ id: 10, name: "Фортов М. С.", pos: "механик", dept: "admin" },
+{ id: 11, name: "Полубесов С. В.", pos: "механик", dept: "admin" },
+{ id: 12, name: "Поляков А. В.", pos: "мастер СМР", dept: "admin" },
+{ id: 13, name: "Радостев А. В.", pos: "инженер ТО", dept: "admin" },
+{ id: 14, name: "Усатов А. В.", pos: "мастер", dept: "admin" },
+{ id: 15, name: "Михальцын Д. А.", pos: "Прораб", dept: "admin" },
+{ id: 16, name: "Мастер СМР (Б/Ф)", pos: "Мастер СМР", dept: "admin" },
+{ id: 17, name: "Гоголев К. Н.", pos: "монтажник", dept: "montage1" },
+{ id: 18, name: "Петров Р. В.", pos: "монтажник", dept: "montage1" },
+{ id: 19, name: "Шарипов А. Ф.", pos: "сварщик", dept: "montage1" },
+{ id: 20, name: "Шестаков Д. А.", pos: "сварщик", dept: "montage1" },
+{ id: 21, name: "Ельцов Д. В.", pos: "монтажник", dept: "montage2" },
+{ id: 22, name: "Ельцов С. В.", pos: "сварщик", dept: "montage2" },
+{ id: 23, name: "Ерушин А. С.", pos: "сварщик", dept: "montage2" },
+{ id: 24, name: "Волков С. Л.", pos: "монтажник", dept: "montage2" },
+{ id: 25, name: "Кузьмин О. Л.", pos: "сварщик", dept: "montage3" },
+{ id: 26, name: "Вахрушев А. В.", pos: "монтажник", dept: "montage3" },
+{ id: 27, name: "Михалев И. Ю.", pos: "сварщик", dept: "montage3" },
+{ id: 28, name: "Зырьянов И. И.", pos: "монтажник", dept: "montage3" },
+{ id: 29, name: "Войнов Д. В.", pos: "монтажник", dept: "montage4" },
+{ id: 30, name: "Якунин А. И.", pos: "сварщик", dept: "montage4" },
+{ id: 31, name: "Барашков С. С.", pos: "сварщик", dept: "montage4" },
+{ id: 32, name: "Патрушев С. В.", pos: "монтажник", dept: "montage4" },
+{ id: 33, name: "Галдинов А. Ю.", pos: "монтажник", dept: "montage5" },
+{ id: 34, name: "Тиунов В. И.", pos: "монтажник", dept: "montage5" },
+{ id: 35, name: "Красноперов Ю. В.", pos: "сварщик", dept: "montage5" },
+{ id: 36, name: "Сенчуков Е. В.", pos: "монтажник", dept: "zis" },
+{ id: 37, name: "Степанов Е. В.", pos: "монтажник", dept: "zis" },
+{ id: 38, name: "Радостев О. Д.", pos: "монтажник", dept: "zis" },
+{ id: 39, name: "Белокопытов И. В.", pos: "монтажник", dept: "zis" },
+{ id: 40, name: "Неганов С. А.", pos: "сварщик", dept: "ceh" },
+{ id: 41, name: "Левицкий А. С.", pos: "монтажник", dept: "ceh" },
+{ id: 42, name: "Шиленок С. П.", pos: "монтажник", dept: "ceh" },
+{ id: 43, name: "Накаряков А. Г.", pos: "токарь", dept: "ceh" },
+{ id: 44, name: "Абрамов Ю. М.", pos: "монтажник", dept: "ceh" },
+{ id: 45, name: "Кузнецов П. В.", pos: "монтажник", dept: "polyakov" },
+{ id: 46, name: "Ромашев А. Л.", pos: "слесарь", dept: "polyakov" },
+{ id: 47, name: "Рочев А. М.", pos: "слесарь", dept: "polyakov" },
+{ id: 48, name: "Ковалев С. А.", pos: "слесарь", dept: "polyakov" },
+{ id: 49, name: "Соловьев А. С.", pos: "слесарь", dept: "radostev" },
+{ id: 50, name: "Радостев В. В.", pos: "слесарь", dept: "radostev" },
+{ id: 51, name: "Нечаев Я. П.", pos: "слесарь", dept: "radostev" },
+{ id: 52, name: "Зимников В. В.", pos: "слесарь", dept: "radostev" },
+{ id: 53, name: "Кайгородов М. А.", pos: "слесарь", dept: "radostev" },
+{ id: 54, name: "Маслов К. О.", pos: "слесарь", dept: "radostev" },
+{ id: 55, name: "Вахрушев С. В.", pos: "слесарь", dept: "radostev" },
+{ id: 56, name: "Никитин А. О.", pos: "слесарь", dept: "radostev" },
+{ id: 57, name: "Етрухин С. А.", pos: "изолировщик", dept: "izol" },
+{ id: 58, name: "Мухридинов Т. А.", pos: "каменщик", dept: "izol" },
+{ id: 59, name: "Етрухин Н. А.", pos: "изолировщик", dept: "izol" },
+{ id: 60, name: "Гашков Н. В.", pos: "электромонтер", dept: "electro" },
+{ id: 61, name: "Кашов Д. В.", pos: "электромонтер", dept: "electro" },
+{ id: 62, name: "Зубов А. В.", pos: "монтажник", dept: "electro" },
+{ id: 63, name: "Лунин А. А.", pos: "сварщик", dept: "electro" }
+];
+
+let employees = [];
+let fullSchedule = {};
+let currentMonth = 0;
+let currentFilter = 'all';
+let historyStack = ['home']; // Для навигации назад
+
+// === ИНИЦИАЛИЗАЦИЯ ===
+function initApp() {
+loadData();
+renderMonthSelectors();
+updateUI();
+}
+
+function loadData() {
+try {
+const saved = localStorage.getItem(STORAGE_KEY);
+if (saved) {
+const d = JSON.parse(saved);
+if (d && d.employees && d.employees.length > 0) {
+employees = d.employees;
+fullSchedule = d.schedule || {};
+return;
+}
+}
+} catch (e) { console.error("Load error", e); }
+resetToDefaults();
+}
+
+function resetToDefaults() {
+employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+fullSchedule = {};
+saveData();
+}
+
+function saveData() {
+try {
+localStorage.setItem(STORAGE_KEY, JSON.stringify({ employees, schedule: fullSchedule }));
+} catch (e) { console.error("Save error", e); }
+}
+
+// === VK NAVIGATION & NOTIFICATIONS ===
+function showSnackbar(message) {
+vkBridge.send('VKWebAppShowSnackbar', {message: message});
+}
+
+function goBack() {
+if (historyStack.length > 1) {
+historyStack.pop();
+const prevPage = historyStack[historyStack.length - 1];
+openPage(prevPage, false);
+} else {
+vkBridge.send('VKWebAppBack');
+}
+}
+
+// === ЭКСПОРТ/ИМПОРТ ===
+function downloadApp() {
+const htmlContent = document.documentElement.outerHTML;
+const blob = new Blob([htmlContent], {type: 'text/html'});
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = 'Табель_Альтстрой_2026.html';
+link.click();
+showSnackbar('Файл приложения сохранён');
+}
+
+function exportAllData() {
+const data = {
+employees: employees,
+schedule: fullSchedule,
+exportDate: new Date().toISOString(),
+userId: vkUserId
+};
+const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = `altstroy_backup_${new Date().toISOString().slice(0,10)}.json`;
+link.click();
+showSnackbar('Резервная копия создана!');
+}
+
+function triggerImport() {
+document.getElementById('importFile').click();
+}
+
+function handleImport(event) {
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(e) {
+try {
+const data = JSON.parse(e.target.result);
+if (data.employees && data.schedule) {
+employees = data.employees;
+fullSchedule = data.schedule;
+saveData();
+updateUI();
+showSnackbar('Данные загружены!');
+event.target.value = '';
+} else {
+showSnackbar('Неверный формат файла');
+}
+} catch (err) {
+showSnackbar('Ошибка: ' + err.message);
+}
+};
+reader.readAsText(file);
+}
+
+function confirmReset() {
+const body = document.getElementById('modal-body');
+body.innerHTML = `
+<div class="flex justify-between items-center mb-4 border-b border-zinc-700 pb-2">
+<h3 class="font-bold text-lg text-red-500">Сброс данных</h3>
+<button onclick="closeMod()" class="text-gray-500 text-xl">&times;</button>
+</div>
+<div class="text-gray-300 mb-6">Вы уверены? Все графики будут удалены, список сотрудников вернется к стандартному.</div>
+<div class="flex gap-2">
+<button class="btn btn-ghost" onclick="closeMod()">Отмена</button>
+<button class="btn btn-danger" onclick="resetApp()">Сбросить</button>
+</div>
+`;
+document.getElementById('modal-overlay').classList.add('show');
+}
+
+function resetApp() {
+localStorage.removeItem(STORAGE_KEY);
+resetToDefaults();
+updateUI();
+closeMod();
+showSnackbar('Данные сброшены');
+}
+
+// === ЛОГИКА ===
+function getMonthKey() {
+return `${YEAR}-${currentMonth}`;
+}
+
+function getCurrentMonthSchedule() {
+const key = getMonthKey();
+if (!fullSchedule[key]) {
+initMonthSchedule();
+}
+return fullSchedule[key];
+}
+
+function initMonthSchedule() {
+const key = getMonthKey();
+const daysInMonth = new Date(YEAR, currentMonth + 1, 0).getDate();
+const monthData = {};
+employees.forEach(e => {
+monthData[e.id] = {};
+for (let d = 1; d <= daysInMonth; d++) {
+const date = new Date(YEAR, currentMonth, d);
+const dow = date.getDay();
+let type = 'off';
+if (dow === 0 || dow === 6) type = 'off';
+if (currentMonth === 0 && d >= 1 && d <= 8) type = 'holiday';
+if (currentMonth === 1 && d === 23) type = 'holiday';
+if (currentMonth === 2 && d === 8) type = 'holiday';
+if (currentMonth === 4 && d === 1) type = 'holiday';
+if (currentMonth === 4 && d === 9) type = 'holiday';
+if (currentMonth === 5 && d === 12) type = 'holiday';
+if (currentMonth === 10 && d === 4) type = 'holiday';
+monthData[e.id][d] = { t: type, m: 0 };
+}
+});
+fullSchedule[key] = monthData;
+saveData();
+}
+
+function calcStats(eId) {
+const monthSchedule = getCurrentMonthSchedule();
+const s = monthSchedule[eId] || {};
+let stats = { shifts: 0, earned: 0, vac: 0, sick: 0, absent: 0, fines: 0, total: 0 };
+Object.values(s).forEach(d => {
+if (d.t === 'work') { stats.shifts++; stats.earned += d.m; }
+else if (d.t === 'deal') { stats.shifts++; stats.earned += d.m; }
+else if (d.t === 'vacation') { stats.vac++; stats.earned += d.m; }
+else if (d.t === 'sick') { stats.sick++; stats.earned += d.m; }
+else if (d.t === 'absent') { stats.absent++; stats.fines += RATE.FINE; }
+});
+stats.total = stats.earned - stats.fines;
+return stats;
+}
+
+// === РЕНДЕРИНГ ===
+function renderMonthSelectors() {
+const containers = ['month-strip-home', 'month-strip-schedule', 'month-strip-salary'];
+containers.forEach(id => {
+const cont = document.getElementById(id);
+if(cont) {
+cont.innerHTML = MONTHS.map((m, i) =>
+`<button class="month-btn ${i === currentMonth ? 'active' : ''}" onclick="changeMonth(${i})">${m}</button>`
+).join('');
+}
+});
+}
+
+function changeMonth(index) {
+currentMonth = index;
+renderMonthSelectors();
+updateUI();
+}
+
+function updateUI() {
+renderHome();
+renderSchedule();
+renderSalary();
+}
+
+function renderHome() {
+let tEarn = 0, tShifts = 0, tVac = 0, tSick = 0, tAbsent = 0, tFines = 0;
+employees.forEach(e => {
+const s = calcStats(e.id);
+tEarn += s.earned;
+tShifts += s.shifts;
+tVac += s.vac;
+tSick += s.sick;
+tAbsent += s.absent;
+tFines += s.fines;
+});
+document.getElementById('stat-total').innerText = formatM(tEarn - tFines);
+document.getElementById('stat-shifts').innerText = tShifts;
+document.getElementById('stat-vac').innerText = tVac;
+document.getElementById('stat-sick').innerText = tSick;
+document.getElementById('stat-absent').innerText = tAbsent;
+document.getElementById('stat-fines').innerText = formatM(tFines);
+const list = document.getElementById('emp-list');
+list.innerHTML = employees.map(e => {
+const s = calcStats(e.id);
+return `
+<div class="card flex justify-between items-center cursor-pointer" onclick="openSch(${e.id})">
+<div class="overflow-hidden">
+<div class="font-bold text-sm truncate">${e.name}</div>
+<div class="text-xs text-gray-500 truncate">${e.pos}</div>
+</div>
+<div class="text-right pl-2 flex-shrink-0">
+<div class="font-bold text-orange-400">${formatM(s.total)}</div>
+${s.fines > 0 ? `<div class="text-[10px] text-red-400">-${formatM(s.fines)}</div>` : ''}
+</div>
+</div>
+`;
+}).join('');
+}
+
+function renderSchedule() {
+const list = document.getElementById('sch-list');
+const monthSchedule = getCurrentMonthSchedule();
+const filtered = currentFilter === 'all' ? employees : employees.filter(e => e.dept === currentFilter);
+const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const daysInMonth = new Date(YEAR, currentMonth + 1, 0).getDate();
+let firstDay = new Date(YEAR, currentMonth, 1).getDay();
+let offset = firstDay === 0 ? 6 : firstDay - 1;
+list.innerHTML = filtered.map(e => {
+const s = calcStats(e.id);
+const sd = monthSchedule[e.id] || {};
+let grid = `<div class="day-head grid grid-cols-7 gap-1 mb-1">
+${days.map(d => `<span class="text-center">${d}</span>`).join('')}
+</div>`;
+grid += `<div class="calendar-grid">`;
+for(let i=0; i<offset; i++) grid += `<div class="shift-cell val-off" style="visibility:hidden"></div>`;
+for (let d = 1; d <= daysInMonth; d++) {
+const day = sd[d] || { t: 'off', m: 0 };
+const sym = {work:'С', deal:'Д', vacation:'О', sick:'Б', absent:'П', off:'В', holiday:'Пр'}[day.t];
+const mText = day.m > 0 ? shortM(day.m) : '';
+grid += `
+<div class="shift-cell val-${day.t}" onclick="editDay(${e.id}, ${d})">
+<span class="num">${d}</span>
+<span class="money">${mText}</span>
+</div>
+`;
+}
+grid += `</div>`;
+return `
+<div class="card">
+<div class="flex justify-between mb-2 items-center">
+<div>
+<span class="font-bold">${e.name}</span>
+<span class="text-[10px] text-gray-500 block">${e.pos}</span>
+</div>
+<div class="text-right">
+<div class="font-bold ${s.total >= 0 ? 'text-orange-400' : 'text-red-500'}">${formatM(s.total)}</div>
+</div>
+</div>
+${grid}
+</div>
+`;
+}).join('');
+}
+
+function renderSalary() {
+const list = document.getElementById('sal-list');
+list.innerHTML = employees.map(e => {
+const s = calcStats(e.id);
+return `
+<div class="card">
+<div class="flex justify-between mb-2">
+<span class="font-bold">${e.name}</span>
+<span class="text-xs text-gray-500">${e.dept}</span>
+</div>
+<div class="grid grid-cols-2 gap-2 text-xs mb-2">
+<div class="bg-zinc-900 p-2 rounded">
+<div class="text-gray-500">Смены (${s.shifts})</div>
+<div class="font-mono">${formatM(s.shifts * RATE.WORK)}</div>
+</div>
+<div class="bg-zinc-900 p-2 rounded">
+<div class="text-gray-500">Заработок</div>
+<div class="font-mono text-green-400">${formatM(s.earned)}</div>
+</div>
+</div>
+${s.fines > 0 ? `<div class="bg-red-900/20 border border-red-800 p-2 rounded text-xs text-red-400 flex justify-between mb-2"><span>Штрафы (${s.absent} прог.)</span><span>-${formatM(s.fines)}</span></div>` : ''}
+<div class="flex justify-between border-t border-zinc-700 pt-2 font-bold">
+<span>ИТОГО</span>
+<span class="${s.total >= 0 ? 'text-orange-400' : 'text-red-500'}">${formatM(s.total)}</span>
+</div>
+</div>
+`;
+}).join('');
+const chart = document.getElementById('salary-chart');
+if (!chart) return;
+const statsArray = employees.map(e => ({ ...e, stats: calcStats(e.id) }));
+const maxTotal = Math.max(...statsArray.map(e => Math.max(0, e.stats.total)), 1);
+chart.innerHTML = statsArray.map(e => {
+let h = 0;
+if (e.stats.total > 0) h = (e.stats.total / maxTotal) * 100;
+else if (e.stats.total < 0) h = 2;
+let color = '#f97316';
+if (e.dept === 'admin') color = '#3b82f6';
+if (e.dept.includes('montage')) color = '#f97316';
+if (e.dept === 'zis') color = '#a855f7';
+if (e.dept === 'radostev') color = '#22c55e';
+if (e.dept === 'electro') color = '#eab308';
+return `
+<div class="chart-bar" onclick="openSch(${e.id})">
+<div class="bar-value">${formatM(e.stats.total)}</div>
+<div class="bar-fill" style="height: ${h}%; background: ${color};"></div>
+<div class="bar-label">${e.name.split(' ')[0]}</div>
+</div>
+`;
+}).join('');
+}
+
+function showStatDetails(type) {
+let title = "";
+let types = [];
+let showMoney = false;
+let showFine = false;
+const monthSchedule = getCurrentMonthSchedule();
+if (type === 'shifts') { title = "Список смен"; types = ['work', 'deal']; showMoney = true; }
+else if (type === 'vacation') { title = "Отпуск"; types = ['vacation']; }
+else if (type === 'sick') { title = "Больничные"; types = ['sick']; }
+else if (type === 'absent') { title = "Прогулы"; types = ['absent']; }
+else if (type === 'fines') { title = "Штрафы"; types = ['absent']; showFine = true; }
+let content = "";
+let foundAny = false;
+employees.forEach(emp => {
+const sch = monthSchedule[emp.id] || {};
+let records = [];
+const daysInMonth = new Date(YEAR, currentMonth + 1, 0).getDate();
+for (let d = 1; d <= daysInMonth; d++) {
+if (types.includes(sch[d]?.t)) {
+records.push({ day: d, data: sch[d] });
+}
+}
+if (records.length > 0) {
+foundAny = true;
+content += `<div class="font-bold text-sm mt-3 mb-1 text-orange-400">${emp.name}</div>`;
+content += `<div class="flex flex-wrap gap-1">`;
+records.forEach(r => {
+let label = r.day + ' ' + MONTHS[currentMonth].toLowerCase();
+if (showMoney) label += ` (${r.data.m} р)`;
+if (showFine) label += ` (-${RATE.FINE} р)`;
+content += `<span class="bg-zinc-800 px-2 py-1 rounded text-xs">${label}</span>`;
+});
+content += `</div>`;
+}
+});
+if (!foundAny) content = "<div class='text-gray-500 text-center py-4'>Нет данных за этот месяц</div>";
+const body = document.getElementById('modal-body');
+body.innerHTML = `
+<div class="flex justify-between items-center mb-4 border-b border-zinc-700 pb-2">
+<h3 class="font-bold text-lg">${title} (${MONTHS[currentMonth]})</h3>
+<button onclick="closeMod()" class="text-gray-500 text-xl">&times;</button>
+</div>
+<div class="max-h-96 overflow-y-auto pr-1">${content}</div>
+`;
+document.getElementById('modal-overlay').classList.add('show');
+}
+
+// === НАВИГАЦИЯ ===
+function openPage(id, pushToHistory = true) {
+document.querySelectorAll('.page').forEach(p => p.classList.remove('act'));
+document.getElementById('p-' + id).classList.add('act');
+document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('act'));
+const btn = document.querySelector(`.nav-btn[onclick="openPage('${id}')"]`);
+if(btn) btn.classList.add('act');
+
+// Обновляем заголовок и историю
+const titles = {home: 'Главная', schedule: 'График', salary: 'Зарплата', settings: 'Настройки'};
+document.getElementById('header-title').innerText = titles[id] || 'Альтстрой';
+
+// Показываем кнопку назад если не главная
+const backBtn = document.getElementById('vk-back-btn');
+if (id === 'home') {
+backBtn.style.display = 'none';
+if(pushToHistory) {
+historyStack = ['home'];
+}
+} else {
+backBtn.style.display = 'block';
+if(pushToHistory) {
+historyStack.push(id);
+}
+}
+window.scrollTo(0,0);
+}
+
+function filterSch(f, btn) {
+currentFilter = f;
+document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('act'));
+if(btn) btn.classList.add('act');
+renderSchedule();
+}
+
+function openSch(id) {
+openPage('schedule');
+const emp = employees.find(e => e.id === id);
+if(emp && emp.dept) {
+currentFilter = emp.dept;
+document.querySelectorAll('.filter-btn').forEach(b => {
+b.classList.remove('act');
+if(b.getAttribute('onclick').includes(emp.dept)) b.classList.add('act');
+});
+} else {
+currentFilter = 'all';
+}
+renderSchedule();
+}
+
+function editDay(eId, day) {
+const e = employees.find(x => x.id === eId);
+const monthSchedule = getCurrentMonthSchedule();
+const d = monthSchedule[eId] ? monthSchedule[eId][day] || {t: 'off', m: 0} : {t: 'off', m: 0};
+const body = document.getElementById('modal-body');
+body.innerHTML = `
+<h3 class="font-bold text-lg mb-1">${e.name}</h3>
+<p class="text-sm text-gray-500 mb-4">${day} ${MONTHS[currentMonth].toLowerCase()} ${YEAR}</p>
+<div class="grid grid-cols-3 gap-2 mb-3">
+<button onclick="setT('work', ${RATE.WORK})" class="p-2 rounded text-xs val-work">Смена</button>
+<button onclick="setT('deal', 4000)" class="p-2 rounded text-xs val-deal">Сделка</button>
+<button onclick="setT('vacation', ${RATE.VAC})" class="p-2 rounded text-xs val-vacation">Отпуск</button>
+</div>
+<div class="grid grid-cols-3 gap-2 mb-4">
+<button onclick="setT('sick', ${RATE.SICK})" class="p-2 rounded text-xs val-sick">Больничный</button>
+<button onclick="setT('absent', 0)" class="p-2 rounded text-xs val-absent">Прогул</button>
+<button onclick="setT('off', 0)" class="p-2 rounded text-xs bg-zinc-700">Выходной</button>
+</div>
+<div class="flex gap-2 mb-4">
+<div class="flex-1">
+<label class="text-xs text-gray-500">Сумма (р)</label>
+<input type="number" id="inp-sum" value="${d.m}" class="bg-zinc-900 p-2 rounded w-full mt-1 border border-zinc-700 text-white">
+</div>
+</div>
+<input type="hidden" id="inp-type" value="${d.t}">
+<div class="flex gap-2">
+<button class="btn btn-main" onclick="saveDay(${eId}, ${day})">Сохранить</button>
+<button class="btn btn-ghost" onclick="closeMod()">Отмена</button>
+</div>
+`;
+document.getElementById('modal-overlay').classList.add('show');
+}
+
+function setT(t, m) {
+document.getElementById('inp-type').value = t;
+document.getElementById('inp-sum').value = m;
+}
+
+function saveDay(eId, day) {
+const t = document.getElementById('inp-type').value;
+const m = parseInt(document.getElementById('inp-sum').value) || 0;
+const key = getMonthKey();
+if (!fullSchedule[key]) fullSchedule[key] = {};
+if (!fullSchedule[key][eId]) fullSchedule[key][eId] = {};
+fullSchedule[key][eId][day] = { t, m };
+saveData();
+closeMod();
+updateUI();
+showSnackbar('Данные сохранены');
+}
+
+function closeMod() {
+document.getElementById('modal-overlay').classList.remove('show');
+}
+
+function exportCSV() {
+const daysInMonth = new Date(YEAR, currentMonth + 1, 0).getDate();
+const monthSchedule = getCurrentMonthSchedule();
+let csv = 'Сотрудник;Должность;Отдел;';
+for(let i=1; i<=daysInMonth; i++) csv += i + ';';
+csv += 'Итого\n';
+employees.forEach(e => {
+const s = calcStats(e.id);
+csv += `"${e.name}";${e.pos};${e.dept};`;
+const days = monthSchedule[e.id] || {};
+for(let i=1; i<=daysInMonth; i++) {
+const d = days[i] || {t:'off'};
+const sym = {work:'С', deal:'Д', vacation:'О', sick:'Б', absent:'П', off:'В', holiday:'Пр'}[d.t];
+csv += sym + ';';
+}
+csv += s.total + '\n';
+});
+const blob = new Blob(['\ufeff' + csv], {type: 'text/csv'});
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = `Табель_${MONTHS[currentMonth]}_${YEAR}.csv`;
+a.click();
+showSnackbar('CSV экспортирован');
+}
+
+const formatM = n => n.toLocaleString('ru-RU') + ' р';
+const shortM = n => n >= 1000 ? Math.round(n/1000) + 'к' : n;
+</script>
+</body>
+</html>
